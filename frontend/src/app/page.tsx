@@ -161,7 +161,6 @@ async function HomeContent({
                   isbn={books.results[1].isbn}
                   title={books.results[1].title}
                   className="hero-cover hero-cover-secondary"
-                  priority
                 />
               ) : null}
               <span className="hero-art-caption">READ · IMAGINE · GROW</span>

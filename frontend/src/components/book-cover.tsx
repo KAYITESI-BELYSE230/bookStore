@@ -56,7 +56,6 @@ export function BookCover({
         fill
         priority={priority}
         sizes="(max-width: 620px) 140px, 112px"
-        unoptimized
         onError={() => {
           if (src === preferredCover) setFailedPreferredCover(preferredCover);
           else setFailedFallbackCover(fallbackCover);
