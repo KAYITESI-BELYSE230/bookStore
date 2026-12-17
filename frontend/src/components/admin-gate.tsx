@@ -1,50 +1,27 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth-provider";
-import { apiRequest, type Profile } from "@/lib/api";
 import { AdminShell } from "@/components/admin-shell";
 
 export function AdminGate({ children }: { children: React.ReactNode }) {
-  const { session, loading } = useAuth();
+  const { session, loading, profile, profileLoading, profileError } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
-  const [profile, setProfile] = useState<Profile | null>(null);
-  const [checking, setChecking] = useState(true);
 
   useEffect(() => {
-    if (loading) return;
-    if (!session) {
+    if (!loading && !session) {
       router.replace(`/login?next=${encodeURIComponent(pathname)}`);
-      return;
     }
-
-    let ignore = false;
-    apiRequest<Profile>("/profile/", session.access_token)
-      .then((nextProfile) => {
-        if (!ignore) setProfile(nextProfile);
-      })
-      .catch(() => {
-        if (!ignore) setProfile(null);
-      })
-      .finally(() => {
-        if (!ignore) setChecking(false);
-      });
-
-    return () => {
-      ignore = true;
-    };
   }, [loading, session, router, pathname]);
 
-  if (loading || checking) {
-    return <p className="admin-access-message">Checking admin access...</p>;
-  }
-  if (!profile) {
+  if (loading || !session || profileLoading) return null;
+  if (profileError || !profile) {
     return (
       <p className="admin-access-message admin-access-error" role="alert">
-        Could not load your profile.
+        {profileError || "Could not load your profile."}
       </p>
     );
   }

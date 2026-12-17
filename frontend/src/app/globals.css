@@ -2776,21 +2776,14 @@ a {
   color: var(--admin-text);
 }
 
-.admin-sidebar-footer .account-dropdown {
-  width: 100%;
-}
-
-.admin-sidebar-footer .account-dropdown-trigger {
-  display: flex;
-  width: 100%;
-  justify-content: flex-start;
-  border: 0;
-  background: transparent;
-  padding: 4px;
-}
-
 .admin-main {
   min-width: 0;
+}
+
+.admin-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
 }
 
 .admin-topbar {
@@ -3569,20 +3562,6 @@ a {
 
   .admin-sidebar-label {
     display: none;
-  }
-
-  .admin-sidebar-footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-top: 10px;
-    border-top: 0;
-    padding: 0;
-  }
-
-  .admin-sidebar-footer .account-dropdown {
-    width: auto;
   }
 
   .admin-sidebar-nav {

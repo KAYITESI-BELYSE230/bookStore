@@ -64,7 +64,6 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             <span>View storefront</span>
             <ArrowUpRight size={16} aria-hidden="true" />
           </Link>
-          <AccountActions />
         </div>
       </aside>
 
@@ -75,7 +74,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             <span aria-hidden="true">/</span>
             <strong>{currentPage}</strong>
           </div>
-          <span className="admin-topbar-label">Store administration</span>
+          <div className="admin-topbar-actions">
+            <span className="admin-topbar-label">Store administration</span>
+            <AccountActions />
+          </div>
         </header>
         {children}
       </div>
