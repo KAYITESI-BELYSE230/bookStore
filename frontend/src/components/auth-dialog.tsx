@@ -1,25 +1,17 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { X } from "lucide-react";
 import { AuthForm } from "@/components/auth-form";
 import { useAuth } from "@/components/auth-provider";
-import { getSafeReturnPath } from "@/lib/auth-redirect";
 
 export function AuthDialog() {
-  const router = useRouter();
   const { authDialog, closeAuthDialog } = useAuth();
 
   if (!authDialog) return null;
   const activeDialog = authDialog;
 
   function handleSuccess() {
-    const returnTo = getSafeReturnPath(
-      activeDialog.returnTo,
-      window.location.origin,
-    );
     closeAuthDialog();
-    router.replace(returnTo);
   }
 
   return (

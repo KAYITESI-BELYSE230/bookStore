@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { FormEvent, useState } from "react";
-import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import {
   AUTH_RETURN_TO_KEY,
@@ -20,7 +19,6 @@ export function AuthForm({
   returnTo?: string;
   onSuccess?: () => void;
 }) {
-  const router = useRouter();
   const [mode, setMode] = useState<"signin" | "signup">(initialMode);
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -44,6 +42,10 @@ export function AuthForm({
         return;
       }
 
+      if (mode === "signin") {
+        window.sessionStorage.setItem(AUTH_RETURN_TO_KEY, returnTo);
+      }
+
       const result =
         mode === "signup"
           ? await supabase.auth.signUp({
@@ -57,17 +59,21 @@ export function AuthForm({
           : await supabase.auth.signInWithPassword({ email, password });
 
       if (result.error) {
+        if (mode === "signin") {
+          window.sessionStorage.removeItem(AUTH_RETURN_TO_KEY);
+        }
         setMessage(result.error.message);
       } else if (mode === "signup") {
         setMessage(
           "Account created. Check your email if confirmation is required.",
         );
       } else {
-        window.sessionStorage.removeItem(AUTH_RETURN_TO_KEY);
-        if (onSuccess) onSuccess();
-        else router.replace(returnTo);
+        onSuccess?.();
       }
     } catch (error) {
+      if (mode === "signin") {
+        window.sessionStorage.removeItem(AUTH_RETURN_TO_KEY);
+      }
       setMessage(
         error instanceof Error ? error.message : "Could not complete the request.",
       );
@@ -91,11 +97,7 @@ export function AuthForm({
           new URLSearchParams(window.location.search).get("next"),
         window.location.origin,
       );
-      if (returnTo === "/") {
-        window.sessionStorage.removeItem(AUTH_RETURN_TO_KEY);
-      } else {
-        window.sessionStorage.setItem(AUTH_RETURN_TO_KEY, returnTo);
-      }
+      window.sessionStorage.setItem(AUTH_RETURN_TO_KEY, returnTo);
 
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",

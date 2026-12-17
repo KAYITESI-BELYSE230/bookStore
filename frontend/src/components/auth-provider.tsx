@@ -197,14 +197,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [session]);
 
   useEffect(() => {
-    if (loading || !session) return;
+    if (loading || !session || profileLoading) return;
 
     const pendingPath = window.sessionStorage.getItem(AUTH_RETURN_TO_KEY);
     if (!pendingPath) return;
 
     window.sessionStorage.removeItem(AUTH_RETURN_TO_KEY);
-    router.replace(getSafeReturnPath(pendingPath, window.location.origin));
-  }, [loading, session, router]);
+    const redirectPath = profile?.role === "admin" ? "/admin" : pendingPath;
+    router.replace(getSafeReturnPath(redirectPath, window.location.origin));
+  }, [loading, session, profileLoading, profile, router]);
 
   const value = useMemo(
     () => ({
