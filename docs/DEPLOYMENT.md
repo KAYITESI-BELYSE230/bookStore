@@ -146,6 +146,31 @@ Book-cover uploads use Supabase Storage:
 3. Admins upload JPEG, PNG, or WebP covers (up to 5 MB) through the Django API. The API validates the admin token and stores the public URL in `Book.cover_url`.
 4. Never add the service-role key to Netlify or any `NEXT_PUBLIC_*` frontend variable.
 
+## Vercel frontend reference
+
+To move the Next.js frontend from Netlify to Vercel while keeping the Django API and database on their current hosts:
+
+1. Import the GitHub repository into Vercel and set **Root Directory** to `frontend`. Keep the detected Next.js build settings.
+2. Add these environment variables to the Vercel project:
+
+   | Key | Value |
+   | --- | --- |
+   | `NEXT_PUBLIC_API_URL` | `https://<api-service>.onrender.com/api` |
+   | `NEXT_PUBLIC_SUPABASE_URL` | `https://<project-ref>.supabase.co` |
+   | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon/publishable key |
+   | `NEXT_PUBLIC_CONTACT_EMAIL` | Optional bookstore contact email |
+   | `NEXT_PUBLIC_CONTACT_PHONE` | Optional bookstore contact phone |
+   | `NEXT_PUBLIC_INSTAGRAM_URL` | Optional Instagram profile URL |
+   | `NEXT_PUBLIC_FACEBOOK_URL` | Optional Facebook profile URL |
+
+   These `NEXT_PUBLIC_*` values are included in the frontend bundle. Never add database credentials or the Supabase service-role key to Vercel frontend variables.
+3. Deploy the site and note its production URL, such as `https://<site>.vercel.app`.
+4. Set the exact Vercel origin (without a trailing slash) as `CORS_ALLOWED_ORIGINS` and `FRONTEND_URL` on the Django API service, then redeploy the API.
+5. In Supabase **Authentication → URL Configuration**, set **Site URL** to the Vercel production URL and add it to the allowed redirect URLs. Keep Google's authorized redirect URI pointed at Supabase: `https://<project-ref>.supabase.co/auth/v1/callback`.
+6. Verify the catalogue, sign-in, cart, checkout, and admin access. Keep the Netlify site until the Vercel deployment is working.
+
+Vercel deploys commits pushed to the configured production branch. If the GitHub repository was connected after its last commit and no deployment exists, push a new commit to trigger the initial build. Redeploy after changing frontend environment variables.
+
 ## Netlify frontend reference
 
 The deployment steps above configure the root `netlify.toml`, Netlify environment variables, and production origins. `NEXT_PUBLIC_*` values are included in the frontend at build time.
